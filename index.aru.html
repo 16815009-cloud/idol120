@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARU SMART IDOL 2026</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: "Prompt", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: #fffaf0;
+      background:
+        radial-gradient(900px 480px at 50% -140px, rgba(212, 175, 55, 0.30), transparent 62%),
+        radial-gradient(600px 420px at 0% 100%, rgba(180, 20, 30, 0.25), transparent 60%),
+        radial-gradient(600px 420px at 100% 0%, rgba(212, 175, 55, 0.16), transparent 60%),
+        linear-gradient(180deg, #140305 0%, #2b0509 45%, #0f0203 100%);
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: radial-gradient(rgba(255, 233, 160, 0.45) 1px, transparent 1px);
+      background-size: 110px 110px; opacity: 0.09;
+    }
+    .spark { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .spark i {
+      position: absolute; width: 4px; height: 4px; border-radius: 50%;
+      background: #ffe9a0; box-shadow: 0 0 14px 3px rgba(255, 220, 120, 0.9);
+      opacity: 0.65; animation: float 5s ease-in-out infinite;
+    }
+    .spark i:nth-child(1) { left: 5%; top: 12%; }
+    .spark i:nth-child(2) { left: 14%; top: 82%; animation-delay: 1s; }
+    .spark i:nth-child(3) { left: 86%; top: 10%; animation-delay: 0.6s; }
+    .spark i:nth-child(4) { left: 94%; top: 72%; animation-delay: 1.4s; }
+    .spark i:nth-child(5) { left: 48%; top: 4%; animation-delay: 2s; }
+    .spark i:nth-child(6) { left: 68%; top: 92%; animation-delay: 0.3s; }
+    @keyframes float { 0%, 100% { transform: translateY(0); opacity: 0.3; } 50% { transform: translateY(-16px); opacity: 1; } }
+
+    /* จอเดียว ไม่เลื่อน */
+    .wrap {
+      height: 100dvh; max-width: 1320px; margin: 0 auto;
+      padding: 12px 18px 12px; position: relative; z-index: 1;
+      display: flex; flex-direction: column;
+    }
+
+    /* แถบปุ่ม */
+    .topbar {
+      flex: 0 0 auto; display: flex; justify-content: center; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      background: rgba(35, 4, 8, 0.65); border: 1px solid rgba(212, 175, 55, 0.75);
+      color: #ffe9a0; padding: 8px 20px; border-radius: 999px;
+      font: inherit; font-weight: 600; font-size: 13px; cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
+    }
+    .pill:hover { background: #d4af37; color: #2b0509; }
+
+    /* กระดาน 5 x 4 เต็มจอ */
+    .grid {
+      flex: 1; min-height: 0; display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 760px) { .grid { gap: 7px; } }
+
+    /* ===== ไพ่แบบไพ่จริง ===== */
+    .card {
+      min-height: 0; perspective: 1200px; cursor: pointer;
+      border: 0; background: none; padding: 0;
+    }
+    .inner {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.25, 0.9, 0.25, 1);
+    }
+    .card.flipped .inner { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+
+    /* หลังไพ่ - แดงเข้มหรูหรา + ทอง */
+    .back {
+      background:
+        radial-gradient(180px 160px at 50% 42%, rgba(145, 15, 28, 0.95), transparent 70%),
+        radial-gradient(120px 120px at 50% 50%, rgba(110, 10, 20, 0.9), transparent 75%),
+        linear-gradient(180deg, #42060c 0%, #240306 50%, #36050a 100%);
+      border: 1px solid rgba(212, 175, 55, 0.95);
+      box-shadow:
+        0 0 0 3px #240306,
+        0 0 0 4px rgba(212, 175, 55, 0.5),
+        0 16px 34px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    /* กรอบในแบบไพ่ */
+    .back::before {
+      content: ""; position: absolute; inset: 7px;
+      border: 1px solid rgba(230, 195, 74, 0.85);
+      border-radius: 11px;
+      box-shadow: inset 0 0 0 3px #300408, inset 0 0 0 4px rgba(230, 195, 74, 0.45);
+    }
+    .back::after {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 240, 180, 0.16) 48%, transparent 62%);
+      transform: translateX(-130%); animation: shine 5.5s ease-in-out infinite;
+    }
+    @keyframes shine { 0%, 55% { transform: translateX(-130%); } 85%, 100% { transform: translateX(130%); } }
+
+    /* โลโก้บนไพ่ มุมขวาบน (ตัดพื้นหลังดำอัตโนมัติด้วย mix-blend-mode: screen) */
+    .logo {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 44%;
+      max-width: 105px;
+      z-index: 4;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      filter: drop-shadow(0 0 6px rgba(245, 196, 81, 0.5));
+    }
+    .logo img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* เพชรทองกลางไพ่ + เลขไพ่ (ปรับขนาดใหญ่ขึ้น) */
+    .center-emblem {
+      position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
+      margin-top: 24%;
+    }
+    .diamond {
+      width: clamp(44px, 7vh, 66px);
+      height: clamp(44px, 7vh, 66px);
+      border: 1.5px solid rgba(230, 195, 74, 0.95); transform: rotate(45deg);
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(245, 196, 81, 0.35), rgba(40, 0, 5, 0.45));
+      box-shadow: 0 0 18px rgba(245, 196, 81, 0.4), inset 0 0 12px rgba(245, 196, 81, 0.25);
+    }
+    .diamond span {
+      transform: rotate(-45deg);
+      font-size: clamp(22px, 3.8vh, 34px);
+      font-weight: 900; line-height: 1;
+      background: linear-gradient(180deg, #fff8c0, #ffe27a 45%, #c99318);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .back small {
+      color: #f0d678; letter-spacing: 0.24em; text-indent: 0.24em;
+      font-size: 7px; font-weight: 600; margin-top: 13px; z-index: 2;
+    }
+    .back .gold-line {
+      width: 36px; height: 1px; background: linear-gradient(90deg, transparent, #e6c34a, transparent);
+      margin-top: 7px; z-index: 2;
+    }
+    .corner { position: absolute; width: 14px; height: 14px; border: 1px solid rgba(230, 195, 74, 0.8); z-index: 2; }
+    .corner.bl { left: 11px; bottom: 11px; border-top: 0; border-right: 0; }
+    .corner.br { right: 11px; bottom: 11px; border-top: 0; border-left: 0; }
+    .corner.tl { left: 11px; top: 11px; border-bottom: 0; border-right: 0; }
+
+    /* ดอกทองประดับมุมไพ่ */
+    .ornate {
+      position: absolute; z-index: 2;
+      font-size: clamp(12px, 2vh, 16px); line-height: 1;
+      color: #e6c34a; text-shadow: 0 0 8px rgba(245, 196, 81, 0.7);
+      pointer-events: none;
+    }
+    .ornate.tl { top: 13px; left: 13px; }
+    .ornate.bl { bottom: 13px; left: 13px; }
+    .ornate.br { bottom: 13px; right: 13px; }
+    .ornate.c { top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.20; font-size: clamp(70px, 12vh, 110px); }
+
+    /* กรอบแปดเหลี่ยมกลางไพ่ */
+    .octagon {
+      position: absolute; inset: 18% 16%; z-index: 1;
+      border: 1px solid rgba(230, 195, 74, 0.5);
+      clip-path: polygon(14% 0, 86% 0, 100% 14%, 100% 86%, 86% 100%, 14% 100%, 0 86%, 0 14%);
+      background: radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.12), transparent 70%);
+    }
+
+    .card:hover { transform: translateY(-5px); }
+    .card:hover .back {
+      border-color: #ffe27a;
+      box-shadow: 0 0 0 3px #1c0204, 0 0 0 4px #ffe27a, 0 20px 38px rgba(245, 196, 81, 0.38);
+    }
+
+    /* ช่องว่างหลังเลือกไพ่แล้ว */
+    .slot-empty {
+      min-height: 0; border-radius: 16px;
+      border: 1px dashed rgba(212, 175, 55, 0.45);
+      background: rgba(30, 3, 6, 0.35);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    }
+    .slot-empty i {
+      width: 9px; height: 9px; background: transparent;
+      border: 1px solid rgba(230, 195, 74, 0.6); transform: rotate(45deg); display: block;
+    }
+    .slot-empty span {
+      font-size: 9px; letter-spacing: 0.3em; text-indent: 0.3em; color: rgba(240, 214, 120, 0.6); font-weight: 600;
+    }
+
+    /* หน้าไพ่ */
+    .front {
+      background: linear-gradient(180deg, #fffef5 0%, #fff3bd 55%, #f2d06a 100%);
+      color: #5c0a12; transform: rotateY(180deg);
+      border: 1px solid #c99318; padding: 8px 6px; text-align: center;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.65);
+    }
+    .front::before {
+      content: ""; position: absolute; inset: 6px;
+      border: 1px solid rgba(180, 130, 10, 0.45); border-radius: 11px;
+    }
+    .fnum {
+      font-size: clamp(16px, 3vh, 26px); font-weight: 900; color: #8c121e; line-height: 1; position: relative;
+    }
+    .fline {
+      width: 34px; height: 1px;
+      background: linear-gradient(90deg, transparent, #c99318, transparent);
+      margin: 6px auto; position: relative;
+    }
+    .kw {
+      font-size: clamp(11px, 2.2vh, 19px); font-weight: 800; line-height: 1.3;
+      word-break: break-word; position: relative; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* กล่องเด้ง */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15, 2, 4, 0.90); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      width: min(580px, 100%);
+      background: linear-gradient(180deg, #fffef5, #fff0a0 55%, #f2d06a);
+      border: 2px solid #c99318; border-radius: 28px;
+      padding: 22px 28px 24px; text-align: center; color: #5c0a12;
+      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.85), 0 0 70px rgba(245, 196, 81, 0.35), 0 0 0 6px rgba(140, 18, 30, 0.45);
+      animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    @keyframes pop { from { transform: scale(0.85) translateY(14px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+    
+    /* โลโก้ในกล่องเด้ง */
+    .modal-logo {
+      width: 170px; margin: 0 auto 8px;
+      background: #36050a; padding: 8px 16px; border-radius: 14px;
+      border: 1px solid rgba(201, 147, 24, 0.8);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+    .modal-logo img { width: 100%; display: block; mix-blend-mode: screen; }
+    
+    .m-label { font-size: 11px; letter-spacing: 0.4em; text-indent: 0.4em; font-weight: 700; color: #8c121e; }
+    .m-num {
+      font-size: clamp(72px, 18vw, 112px); font-weight: 900; line-height: 1;
+      background: linear-gradient(180deg, #d92638, #9e111f 55%, #5c060e);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .m-kw { font-size: clamp(30px, 8vw, 46px); font-weight: 800; line-height: 1.3; margin: 6px 0 20px; word-break: break-word; color: #4a060d; }
+    .btn {
+      width: 100%; border: 1px solid #ffe27a; border-radius: 999px; padding: 15px;
+      font: inherit; font-size: 17px; font-weight: 800; cursor: pointer;
+      color: #ffe9a0;
+      background: linear-gradient(180deg, #b81828, #800d18 50%, #4d050c);
+      box-shadow: 0 12px 28px rgba(92, 10, 18, 0.45), inset 0 1px 0 rgba(255, 230, 150, 0.4);
+    }
+    .btn:hover { filter: brightness(1.12); }
+    .btn:active { transform: scale(0.98); }
+    .close {
+      margin-top: 10px; background: none; border: 0; color: #8c121e;
+      font: inherit; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    .finish {
+      flex: 1; display: none; align-items: center; justify-content: center; flex-direction: column; text-align: center;
+    }
+    .finish.show { display: flex; }
+    .finish h2 { font-size: 30px; color: #ffe27a; }
+    .finish p { color: #f2d5d8; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+  <div class="spark"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <button class="pill" type="button" onclick="shuffleAndReset()">สุ่มใหม่</button>
+      <button class="pill" type="button" onclick="resetGame()">รีเซ็ต / เริ่มใหม่</button>
+    </div>
+
+    <div class="grid" id="board"></div>
+
+    <div class="finish" id="finish">
+      <h2>ครบ 20 ใบแล้ว</h2>
+      <p>กดสุ่มใหม่เพื่อเล่นอีกครั้ง</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="modal-logo"><img id="modalLogoImg" src="logo.png" alt="ARU SMART IDOL 2026"></div>
+      <div class="m-label">ไพ่หมายเลข</div>
+      <div class="m-num" id="mNum"></div>
+      <div class="m-kw" id="mKw"></div>
+      <button class="btn" type="button" onclick="nextCard()">เริ่มใบต่อไป</button>
+      <button class="close" type="button" onclick="closeModal()">ปิดไว้ก่อน</button>
+    </div>
+  </div>
+
+  <script>
+    // คีย์เวิร์ดต้นฉบับ 20 คำ
+    var ALL_KEYWORDS = [
+      "ความเสียสละ",
+      "ความเท่าเทียม",
+      "จิตสาธารณะ",
+      "ความล้มเหลว",
+      "เทคโนโลยี",
+      "ความสำเร็จ",
+      "ปัญญาประดิษฐ์/AI",
+      "ความเหลื่อมล้ำ",
+      "ความคิดสร้างสรรค์",
+      "การเรียนรู้ตลอดชีวิต",
+      "วิสัยทัศน์",
+      "ภาวะผู้นำ",
+      "ทัศนคติ",
+      "การสื่อสาร",
+      "การรู้เท่าทันสื่อ",
+      "ความท้าทาย",
+      "การพัฒนาท้องถิ่น",
+      "เป้าหมายชีวิต",
+      "ความรับผิดชอบต่อสังคม",
+      "การเปลี่ยนแปลง"
+    ];
+
+    // ชื่อไฟล์โลโก้ (เช็กให้ตรงกับชื่อไฟล์ในโฟลเดอร์ของคุณ เช่น logo.png หรือ logo.png.jpg)
+    var LOGO = "logo.png";
+
+    function shuffleKeywords() {
+      var arr = ALL_KEYWORDS.slice();
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    var KEYWORDS = shuffleKeywords();
+    var removed = [];
+    var current = null;
+
+    document.getElementById("modalLogoImg").src = LOGO;
+
+    function render() {
+      var board = document.getElementById("board");
+      board.innerHTML = "";
+
+      for (var n = 1; n <= 20; n++) {
+        if (removed.indexOf(n) !== -1) {
+          var empty = document.createElement("div");
+          empty.className = "slot-empty";
+          empty.innerHTML = "<i></i><span>" + n + "</span>";
+          board.appendChild(empty);
+          continue;
+        }
+
+        var btn = document.createElement("button");
+        btn.className = "card";
+        btn.type = "button";
+        btn.setAttribute("aria-label", "ไพ่หมายเลข " + n);
+
+        btn.innerHTML =
+          '<div class="inner">' +
+            '<div class="face back">' +
+              '<div class="octagon"></div>' +
+              '<span class="ornate tl">✦</span>' +
+              '<span class="ornate bl">✦</span>' +
+              '<span class="ornate br">✦</span>' +
+              '<span class="ornate c">✦</span>' +
+              '<span class="corner tl"></span>' +
+              '<div class="logo"><img src="' + LOGO + '" alt="ARU SMART IDOL 2026"></div>' +
+              '<div class="center-emblem">' +
+                '<div class="diamond"><span>' + n + '</span></div>' +
+                '<small>ARU SMART IDOL</small>' +
+                '<div class="gold-line"></div>' +
+              '</div>' +
+              '<span class="corner bl"></span>' +
+              '<span class="corner br"></span>' +
+            '</div>' +
+            '<div class="face front">' +
+              '<div class="fnum">' + n + '</div>' +
+              '<div class="fline"></div>' +
+              '<div class="kw">' + KEYWORDS[n - 1] + '</div>' +
+            '</div>' +
+          '</div>';
+
+        (function (num, button) {
+          button.onclick = function () {
+            openCard(num, button);
+          };
+        })(n, btn);
+
+        board.appendChild(btn);
+      }
+
+      var finish = document.getElementById("finish");
+      var boardEl = document.getElementById("board");
+      if (removed.length === 20) {
+        finish.classList.add("show");
+        boardEl.style.display = "none";
+      } else {
+        finish.classList.remove("show");
+        boardEl.style.display = "grid";
+      }
+    }
+
+    function openCard(n, btn) {
+      current = n;
+      btn.classList.add("flipped");
+      setTimeout(function () {
+        document.getElementById("mNum").textContent = n;
+        document.getElementById("mKw").textContent = KEYWORDS[n - 1];
+        document.getElementById("overlay").classList.add("open");
+      }, 350);
+    }
+
+    function closeModal() {
+      document.getElementById("overlay").classList.remove("open");
+    }
+
+    function nextCard() {
+      if (current !== null) {
+        removed.push(current);
+      }
+      current = null;
+      closeModal();
+      render();
+    }
+
+    function resetGame() {
+      removed = [];
+      current = null;
+      closeModal();
+      render();
+    }
+
+    function shuffleAndReset() {
+      KEYWORDS = shuffleKeywords();
+      removed = [];
+      current = null;
+      closeModal();
+      render();
+    }
+
+    document.getElementById("overlay").addEventListener("click", function (e) {
+      if (e.target.id === "overlay") {
+        closeModal();
+      }
+    });
+
+    render();
+  </script>
+
+</body>
+</html>
